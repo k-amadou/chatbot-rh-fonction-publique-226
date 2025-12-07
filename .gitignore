@@ -1,0 +1,38 @@
+﻿# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*.class
+
+# Virtual envs
+venv/
+env/
+.venv/
+
+# Editor files
+.vscode/
+.idea/
+
+# Environnement et secrets
+.env
+.env.* 
+*.env
+
+# Database
+database.db
+*.sqlite3
+
+# Backup and temporary files
+*.bak
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Others
+*.egg-info/
+dist/
+build/
