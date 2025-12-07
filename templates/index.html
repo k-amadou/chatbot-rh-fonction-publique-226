@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Chatbot RH</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Un peu de style en plus au cas où style.css est simple */
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #f5f7fb;
+            margin: 0;
+        }
+
+        .page-wrapper {
+            max-width: 1100px;
+            margin: 20px auto 40px;
+            padding: 0 16px;
+        }
+
+        h1.title-main {
+            text-align: center;
+            color: #0b4f9c;
+            margin-bottom: 20px;
+        }
+
+        /* Bloc fiches RH */
+        .fiches-panel {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 16px 20px 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+        }
+
+        .fiches-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .fiches-header h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fiches-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 12px;
+        }
+
+        .fiche-card {
+            background: #f9fbff;
+            border-radius: 12px;
+            padding: 12px 14px;
+            border: 1px solid #e1e7f5;
+        }
+
+        .fiche-card h3 {
+            margin: 0 0 6px;
+            font-size: 1rem;
+            color: #0b4f9c;
+        }
+
+        .fiche-card p {
+            margin: 0 0 6px;
+            font-size: 0.9rem;
+        }
+
+        .fiche-section-title {
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .btn-primary {
+            background: #0b4f9c;
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: #083a74;
+        }
+
+        .fiches-empty {
+            padding: 10px 0;
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        /* Chat */
+        .chat-container {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 16px 20px 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+        }
+
+        #chat-box {
+            max-height: 320px;
+            overflow-y: auto;
+            padding: 10px;
+            border-radius: 10px;
+            background: #f3f6ff;
+            margin-bottom: 8px;
+        }
+
+        .msg-row {
+            margin-bottom: 8px;
+        }
+
+        .user-msg {
+            background: #e2f0ff;
+            padding: 8px 10px;
+            border-radius: 10px;
+            text-align: right;
+            font-size: 0.9rem;
+        }
+
+        .bot-msg {
+            background: #ffffff;
+            padding: 8px 10px;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 0.9rem;
+            border: 1px solid #dde5ff;
+        }
+
+        .error-msg {
+            background: #ffe3e3;
+            padding: 8px 10px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            border: 1px solid #f3b6b6;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 8px 10px;
+            border-radius: 999px;
+            border: 1px solid #c7d2e8;
+            font-size: 0.95rem;
+        }
+
+        .btn-send {
+            background: #0b4f9c;
+            color: white;
+            border: none;
+            border-radius: 999px;
+            padding: 8px 18px;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .btn-send:hover {
+            background: #083a74;
+        }
+
+        .footer-links {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 0.85rem;
+        }
+
+        .footer-links a {
+            color: #0b4f9c;
+            text-decoration: none;
+            margin: 0 6px;
+        }
+    </style>
+</head>
+<body>
+<div class="page-wrapper">
+    <h1 class="title-main">Chatbot RH</h1>
+
+    <!-- ======= FICHES RH ======= -->
+    <section class="fiches-panel">
+        <div class="fiches-header">
+            <h2>📚 Fiches RH</h2>
+            <button class="btn-primary" onclick="window.location.href='/admin'">
+                📝 Gérer les demandes de congé
+            </button>
+        </div>
+        <div id="fiches-container" class="fiches-grid">
+            <!-- Fiches injectées en JS -->
+        </div>
+        <div id="fiches-empty" class="fiches-empty" style="display:none;">
+            Aucune fiche disponible.
+        </div>
+    </section>
+
+    <!-- ======= CHATBOT ======= -->
+    <section class="chat-container">
+        <h2 style="margin-top:0; margin-bottom:8px;">💬 Assistant RH</h2>
+
+        <div id="chat-box"></div>
+
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Écrivez votre message ici..." />
+            <button class="btn-send" onclick="sendMessage()">Envoyer</button>
+        </div>
+    </section>
+
+    <div class="footer-links">
+        Projet tutoré •
+        <a href="/admin">Interface d’administration RH</a>
+    </div>
+</div>
+
+<script>
+    // =========================
+    //  Chargement des fiches RH
+    // =========================
+    async function loadFiches() {
+        const container = document.getElementById('fiches-container');
+        const emptyMsg  = document.getElementById('fiches-empty');
+
+        container.innerHTML = '';
+        emptyMsg.style.display = 'none';
+
+        try {
+            const resp = await fetch('/api/fiches');
+            if (!resp.ok) {
+                throw new Error('HTTP ' + resp.status);
+            }
+            const data = await resp.json();
+
+            if (!data.ok || !data.fiches) {
+                emptyMsg.style.display = 'block';
+                return;
+            }
+
+            let fiches = data.fiches;
+
+            // fiches peut être un objet {code: {...}} ou un tableau [...]
+            if (!Array.isArray(fiches)) {
+                fiches = Object.values(fiches);
+            }
+
+            if (!fiches.length) {
+                emptyMsg.style.display = 'block';
+                return;
+            }
+
+            for (const f of fiches) {
+                const card = document.createElement('div');
+                card.className = 'fiche-card';
+
+                const titre   = f.titre || 'Fiche RH';
+                const resume  = f.resume || '';
+                const proc    = f.procedure || [];
+                const docs    = f.documents || [];
+                const contact = f.contact || '';
+                const refs    = f.references || [];
+
+                card.innerHTML = `
+                    <h3>${titre}</h3>
+                    ${resume ? `<p>${resume}</p>` : ''}
+                    ${proc.length ? `
+                        <p class="fiche-section-title">Procédure :</p>
+                        <ul>${proc.map(p => `<li>${p}</li>`).join('')}</ul>
+                    ` : ''}
+                    ${docs.length ? `
+                        <p class="fiche-section-title">Documents :</p>
+                        <ul>${docs.map(d => `<li>${d}</li>`).join('')}</ul>
+                    ` : ''}
+                    ${contact ? `<p class="fiche-section-title">Contact :<br>${contact}</p>` : ''}
+                    ${refs.length ? `
+                        <p class="fiche-section-title">Références :</p>
+                        <ul>${refs.map(r => `<li>${r}</li>`).join('')}</ul>
+                    ` : ''}
+                `;
+                container.appendChild(card);
+            }
+
+        } catch (err) {
+            console.error('[FICHES] Erreur :', err);
+            emptyMsg.textContent = "Erreur lors du chargement des fiches.";
+            emptyMsg.style.display = 'block';
+        }
+    }
+
+    // =========================
+    //  Chatbot : envoi message
+    // =========================
+    async function sendMessage() {
+        const userInput = document.getElementById('user-input');
+        const message   = userInput.value.trim();
+        if (!message) return;
+
+        const chatBox = document.getElementById('chat-box');
+
+        // Affiche le message utilisateur
+        const userDiv = document.createElement('div');
+        userDiv.className = 'msg-row';
+        userDiv.innerHTML = `<div class="user-msg">🧑 ${message}</div>`;
+        chatBox.appendChild(userDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        userInput.value = '';
+
+        try {
+            const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message })
+            });
+
+            if (!response.ok) {
+                throw new Error('HTTP ' + response.status);
+            }
+
+            const data = await response.json();
+            if (!data.ok) {
+                throw new Error(data.error || 'Réponse non valide');
+            }
+
+            const botText = data.response || "Je n'ai pas de réponse pour le moment.";
+
+            const botDiv = document.createElement('div');
+            botDiv.className = 'msg-row';
+            botDiv.innerHTML = `<div class="bot-msg">🤖 ${botText}</div>`;
+            chatBox.appendChild(botDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+        } catch (err) {
+            console.error('[CHAT] Erreur :', err);
+            const errDiv = document.createElement('div');
+            errDiv.className = 'msg-row';
+            errDiv.innerHTML = `<div class="error-msg">⚠️ Erreur de communication avec le serveur.</div>`;
+            chatBox.appendChild(errDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    }
+
+    // Envoi avec la touche Entrée
+    document.getElementById('user-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+
+    // Chargement initial
+    document.addEventListener('DOMContentLoaded', () => {
+        loadFiches();
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Chatbot RH - Fonction publique</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f7fb;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      padding: 10px 16px;
+      background: #1f3c88;
+      color: #fff;
+    }
+    .topbar h1 {
+      font-size: 18px;
+      margin: 0;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 0;
+      height: calc(100vh - 50px);
+    }
+    .sidebar {
+      background: #ffffff;
+      border-right: 1px solid #e0e4f2;
+      padding: 12px;
+      overflow-y: auto;
+    }
+    .sidebar h2 {
+      font-size: 16px;
+      margin: 0 0 8px 0;
+      color: #1f3c88;
+    }
+    .fiche {
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border: 1px solid #e0e4f2;
+      background: #f9f9ff;
+      cursor: pointer;
+    }
+    .fiche-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+    .fiche-desc {
+      font-size: 13px;
+      color: #555;
+    }
+    .fiche.active {
+      border-color: #1f3c88;
+      background: #e9efff;
+    }
+
+    .main {
+      display: flex;
+      flex-direction: column;
+      padding: 12px 16px;
+      height: 100%;
+      gap: 12px;
+    }
+
+    /* Chat */
+    .chat-box {
+      flex: 1;
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #e0e4f2;
+      padding: 10px;
+      overflow-y: auto;
+      font-size: 14px;
+    }
+    .user-msg, .bot-msg {
+      margin-bottom: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      max-width: 80%;
+    }
+    .user-msg {
+      background: #1f3c88;
+      color: #fff;
+      margin-left: auto;
+    }
+    .bot-msg {
+      background: #eef2ff;
+      color: #111827;
+      margin-right: auto;
+    }
+    .error-msg {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 6px 8px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      max-width: 80%;
+    }
+    .input-area {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+    }
+    .input-area input {
+      flex: 1;
+      border-radius: 999px;
+      border: 1px solid #d0d7f2;
+      padding: 8px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    .input-area button {
+      border-radius: 999px;
+      border: none;
+      padding: 8px 16px;
+      font-size: 14px;
+      background: #1f3c88;
+      color: white;
+      cursor: pointer;
+    }
+
+    /* Demande de congé */
+    .demande-card {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #e0e4f2;
+      padding: 12px;
+      font-size: 14px;
+    }
+    .demande-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .demande-header h2 {
+      font-size: 16px;
+      margin: 0;
+      color: #1f3c88;
+    }
+    .btn-toggle {
+      border-radius: 999px;
+      border: none;
+      padding: 6px 14px;
+      font-size: 13px;
+      background: #1f3c88;
+      color: white;
+      cursor: pointer;
+    }
+    .demande-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .demande-form-grid label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+    .demande-form-grid input,
+    .demande-form-grid select,
+    .demande-form-grid textarea {
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid #d0d7f2;
+      padding: 5px 8px;
+      font-size: 13px;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+      grid-column: 1 / span 2;
+    }
+    .demande-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+    .btn-submit {
+      border-radius: 999px;
+      border: none;
+      padding: 6px 16px;
+      font-size: 13px;
+      background: #15803d;
+      color: white;
+      cursor: pointer;
+    }
+    .demande-message {
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .demande-message.ok {
+      color: #15803d;
+    }
+    .demande-message.err {
+      color: #b91c1c;
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>Chatbot RH – Fonction publique</h1>
+</div>
+
+<div class="layout">
+  <!-- FICHES RH -->
+  <aside class="sidebar">
+    <h2>📚 Fiches RH</h2>
+    <div id="fiches-list">
+      <p style="font-size:13px;color:#555;">Chargement des fiches…</p>
+    </div>
+  </aside>
+
+  <!-- ZONE DROITE : CHAT + DEMANDE CONGÉ -->
+  <main class="main">
+    <!-- CHATBOT -->
+    <section>
+      <div id="chat-box" class="chat-box">
+        <div class="bot-msg">
+          🤖 Bonjour, je suis le chatbot RH de la fonction publique. Posez-moi vos questions sur les congés,
+          la paie, la retraite, les mutations, etc.
+        </div>
+      </div>
+
+      <div class="input-area">
+        <input id="user-input" type="text" placeholder="Écrivez votre question ici…" />
+        <button onclick="sendMessage()">Envoyer</button>
+      </div>
+    </section>
+
+    <!-- DEMANDE DE CONGÉ -->
+    <section class="demande-card">
+      <div class="demande-header">
+        <h2>📝 Demande de congé</h2>
+        <button id="toggle-demande" class="btn-toggle" type="button">
+          Afficher / masquer le formulaire
+        </button>
+      </div>
+
+      <form id="demande-form" style="display:none;">
+        <div class="demande-form-grid">
+          <div>
+            <label for="dc-employe">Nom de l'employé</label>
+            <input id="dc-employe" type="text" placeholder="Ex : KABORÉ Adama" required>
+          </div>
+          <div>
+            <label for="dc-email">Email</label>
+            <input id="dc-email" type="email" placeholder="exemple@domaine.com">
+          </div>
+
+          <div>
+            <label for="dc-type">Type de congé</label>
+            <select id="dc-type" required>
+              <option value="">-- Sélectionnez --</option>
+              <option value="annuel">Congé annuel</option>
+              <option value="maladie">Congé maladie</option>
+              <option value="maternite">Congé maternité</option>
+              <option value="paternite">Congé paternité</option>
+              <option value="exceptionnel">Congé exceptionnel</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="dc-debut">Date de début</label>
+            <input id="dc-debut" type="date" required>
+          </div>
+
+          <div>
+            <label for="dc-fin">Date de fin</label>
+            <input id="dc-fin" type="date" required>
+          </div>
+
+          <div>
+            <label for="dc-motif">Motif de la demande</label>
+            <textarea id="dc-motif" placeholder="Expliquez brièvement la raison du congé..."></textarea>
+          </div>
+        </div>
+
+        <div class="demande-actions">
+          <button class="btn-submit" type="submit">Envoyer la demande</button>
+        </div>
+
+        <div id="demande-message" class="demande-message"></div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script>
+  const $ = (sel) => document.querySelector(sel);
+  const chatBox = $('#chat-box');
+
+  // ----------- CHATBOT -----------
+  async function sendMessage() {
+    const input = $('#user-input');
+    const message = input.value.trim();
+    if (!message) return;
+
+    chatBox.innerHTML += `<div class="user-msg">👤 ${message}</div>`;
+    input.value = '';
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message })
+      });
+
+      const data = await res.json();
+      if (!data.ok) throw new Error();
+
+      chatBox.innerHTML += `<div class="bot-msg">🤖 ${data.response}</div>`;
+    } catch (e) {
+      chatBox.innerHTML += `<div class="error-msg">⚠️ Erreur de communication avec le serveur.</div>`;
+    }
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') sendMessage();
+  });
+
+  // ----------- FICHES RH -----------
+  async function loadFiches() {
+    const container = $('#fiches-list');
+    try {
+      const res = await fetch('/api/fiches');
+      const data = await res.json();
+
+      const fiches = data.fiches || [];
+      if (!fiches.length) {
+        container.innerHTML = '<p style="font-size:13px;color:#555;">Aucune fiche RH disponible.</p>';
+        return;
+      }
+
+      container.innerHTML = '';
+      fiches.forEach((f) => {
+        const div = document.createElement('div');
+        div.className = 'fiche';
+        const titre = f.titre || f.code || 'Fiche RH';
+        const resume = f.resume || f.description || '';
+        const contenu = f.contenu || resume;
+
+        div.innerHTML = `
+          <div class="fiche-title">${titre}</div>
+          <div class="fiche-desc">${resume.slice(0, 120)}...</div>
+        `;
+        div.addEventListener('click', () => {
+          document.querySelectorAll('.fiche').forEach(x => x.classList.remove('active'));
+          div.classList.add('active');
+          chatBox.innerHTML += `<div class="bot-msg">📄 <b>${titre}</b><br>${contenu}</div>`;
+          chatBox.scrollTop = chatBox.scrollHeight;
+        });
+        container.appendChild(div);
+      });
+    } catch (e) {
+      console.error(e);
+      container.innerHTML = '<p style="font-size:13px;color:red;">Erreur de chargement des fiches.</p>';
+    }
+  }
+
+  // ----------- DEMANDE DE CONGÉ -----------
+  $('#toggle-demande').addEventListener('click', () => {
+    const form = $('#demande-form');
+    form.style.display = (form.style.display === 'none' || form.style.display === '') ? 'block' : 'none';
+  });
+
+  $('#demande-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msgBox = $('#demande-message');
+    msgBox.textContent = '';
+    msgBox.className = 'demande-message';
+
+    const employe = $('#dc-employe').value.trim();
+    const email = $('#dc-email').value.trim();
+    const type_conge = $('#dc-type').value.trim();
+    const date_debut = $('#dc-debut').value;
+    const date_fin = $('#dc-fin').value;
+    const motif = $('#dc-motif').value.trim();
+
+    if (!employe || !type_conge || !date_debut || !date_fin) {
+      msgBox.textContent = "Veuillez remplir tous les champs obligatoires (*).";
+      msgBox.classList.add('err');
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/demandes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          employe,
+          email,
+          type_conge,
+          date_debut,
+          date_fin,
+          motif
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Erreur serveur');
+      }
+
+      msgBox.textContent = "✅ Demande de congé envoyée avec succès. Vous recevrez une réponse après traitement.";
+      msgBox.classList.add('ok');
+
+      // Option : ajouter un message dans le chat
+      chatBox.innerHTML += `<div class="bot-msg">📨 Demande de congé enregistrée pour ${employe} (${type_conge}, du ${date_debut} au ${date_fin}).</div>`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      // Reset
+      $('#demande-form').reset();
+    } catch (e) {
+      console.error(e);
+      msgBox.textContent = "❌ Erreur lors de l'envoi de la demande.";
+      msgBox.classList.add('err');
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', () => loadFiches());
+</script>
+
+</body>
+</html>

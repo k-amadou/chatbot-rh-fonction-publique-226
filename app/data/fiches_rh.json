@@ -1,0 +1,98 @@
+{
+  "conge": {
+    "titre": "Congés annuels",
+    "resume": "Demande de congé via le portail RH au moins 15 jours à l’avance.",
+    "procedure": [
+      "Soumettre la demande sur le portail RH",
+      "Validation par le supérieur hiérarchique",
+      "Validation DRH et notification"
+    ],
+    "documents": ["Demande en ligne", "Calendrier de congés (si requis)"],
+    "contact": "DRH / Point focal congés",
+    "references": ["Statut général de la Fonction publique", "Règlement intérieur"]
+  },
+  "maternite": {
+    "titre": "Congé maternité",
+    "resume": "Durée indicative : 14 semaines (vérifier votre statut).",
+    "procedure": [
+      "Déclarer la grossesse auprès de la DRH",
+      "Fournir certificats prénatal et postnatal",
+      "Suivre le calendrier des absences"
+    ],
+    "documents": ["Certificats médicaux", "Acte de naissance (après)"],
+    "contact": "DRH / Service social",
+    "references": ["Code du travail", "Textes internes applicables"]
+  },
+  "paternite": {
+    "titre": "Congé paternité",
+    "resume": "Congé à demander à la naissance (durée selon les textes applicables).",
+    "procedure": ["Faire la demande sur le portail RH", "Joindre l’acte de naissance"],
+    "documents": ["Acte de naissance de l’enfant"],
+    "contact": "DRH",
+    "references": ["Code du travail", "Textes internes applicables"]
+  },
+  "salaire": {
+    "titre": "Paie / Bulletin",
+    "resume": "Paie versée en principe le 25 de chaque mois. Bulletin sur l’espace employé.",
+    "procedure": ["Consulter l’espace employé", "Signaler toute anomalie au service paie"],
+    "documents": ["Pièce d’identité (si régularisation)", "Relevé bancaire (si changement)"],
+    "contact": "Service Paie (paie@fonctionpublique.gov.bf)",
+    "references": ["Grille salariale en vigueur"]
+  },
+  "prime": {
+    "titre": "Primes et indemnités",
+    "resume": "Selon le grade / fonction et textes en vigueur.",
+    "procedure": ["Vérifier l’éligibilité", "Transmission automatique via paie"],
+    "documents": ["Décision d’affectation / fonctions (si requis)"],
+    "contact": "Service Paie / DRH",
+    "references": ["Textes ministériels"]
+  },
+  "mutation": {
+    "titre": "Mutation / Affectation",
+    "resume": "Demande écrite via la hiérarchie, validation DRH selon les besoins.",
+    "procedure": ["Soumettre la demande", "Avis hiérarchie", "Validation DRH"],
+    "documents": ["Lettre de demande", "Justificatifs (si sociaux/familiaux)"],
+    "contact": "DRH / Direction de l’Administration du Personnel",
+    "references": ["Statut général", "Notes de service"]
+  },
+  "formation": {
+    "titre": "Formation",
+    "resume": "Plan annuel DRH selon besoins; demandes individuelles possibles.",
+    "procedure": ["Exprimer le besoin", "Validation hiérarchie", "Programmation DRH"],
+    "documents": ["Formulaire de demande", "Plan de formation (si interne)"],
+    "contact": "DRH / Cellule formation",
+    "references": ["Plan de formation annuel"]
+  },
+  "retraite": {
+    "titre": "Retraite",
+    "resume": "Âge légal souvent 60 ans (cat. A) et 58 ans (autres) — vérifier votre régime.",
+    "procedure": [
+      "Anticiper 6–12 mois avant échéance",
+      "Constituer le dossier (CARFO/CNSS)",
+      "Suivre la liquidation de la pension"
+    ],
+    "documents": ["État de services", "Bulletins", "Pièces d’identité"],
+    "contact": "DRH / CARFO ou CNSS",
+    "references": ["Régimes de retraite applicables"]
+  },
+  "accident_travail": {
+    "titre": "Accident de travail",
+    "resume": "Déclarer sous 24h, remplir la fiche AT et informer hiérarchie/DRH.",
+    "procedure": [
+      "Informer immédiatement le supérieur",
+      "Remplir la fiche AT",
+      "Transmettre les pièces à la DRH"
+    ],
+    "documents": ["Fiche AT", "Constat / Certificats médicaux"],
+    "contact": "DRH / Point focal SST",
+    "references": ["Textes SST en vigueur"]
+  },
+  "attestation_travail": {
+    "titre": "Attestation de travail",
+    "resume": "Demande via portail RH (Documents → Attestations) ou secrétariat DRH.",
+    "procedure": ["Faire la demande", "Retrait au secrétariat ou téléchargement"],
+    "documents": ["Pièce d’identité"],
+    "contact": "Secrétariat DRH",
+    "references": ["Procédures internes"]
+  }
+}
