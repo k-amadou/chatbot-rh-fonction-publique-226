@@ -6,10 +6,8 @@ import io
 import csv
 from datetime import date
 
-from flask import (
-    render_template, request, jsonify,
-    current_app, Response
-)
+from flask import render_template, request, jsonify, current_app, Response, session, redirect
+
 from flask_mail import Message
 
 from app import app, db, mail
@@ -192,9 +190,34 @@ def api_demandes():
 # =====================================================
 #  Admin : page
 # =====================================================
+@app.route("/admin-login", methods=["GET", "POST"])
+def admin_login():
+    error = None
+
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
+
+        if username == "admin" and password == "admin123":
+            session["admin_logged_in"] = True
+            return redirect("/admin")
+        else:
+            error = "Nom d'utilisateur ou mot de passe incorrect."
+
+    return render_template("admin_login.html", error=error)
+
+
 @app.route("/admin", methods=["GET"])
 def admin_page():
+    if not session.get("admin_logged_in"):
+        return redirect("/admin-login")
     return render_template("admin.html")
+
+
+@app.route("/logout")
+def logout():
+    session.pop("admin_logged_in", None)
+    return redirect("/")
 
 
 # =====================================================
